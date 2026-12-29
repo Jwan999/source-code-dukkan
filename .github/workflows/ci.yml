@@ -46,6 +46,14 @@ jobs:
           node-version: 22
       - name: Packages that nothing imports, or imports that are not listed (Knip)
         run: npx --yes knip@6 --include dependencies,unlisted
+      - name: Lint the PR's code with main's tools (runs even if the PR breaks Install)
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          git show origin/${{ github.base_ref }}:package.json > package.json
+          git show origin/${{ github.base_ref }}:package-lock.json > package-lock.json
+          npm ci --ignore-scripts
+          git checkout -- package.json package-lock.json
+          npx eslint .
       - name: Assertions changed in existing tests
         if: always() && github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'test-change-approved')
         run: ./scripts/check-changed-assertions.sh origin/${{ github.base_ref }}

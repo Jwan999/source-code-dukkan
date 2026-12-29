@@ -27,17 +27,18 @@ Also: Basra ordered Thursday 19 Nov 2026, 09:00 UTC → "Arrives on Monday 23 No
 Decisions:
 - Only Bilal's spellings count (Arbil, Hewler). No other spellings, no Arabic or Kurdish script in this task.
 - Return types become `number | null` and `Date | null`. Only `deliveryMessage` turns "no estimate" into text.
+- Whether a customer with no estimate can still place the order is out of scope: nothing in `src/` calls these functions yet. Assumption to check with Bilal: checkout shows the message and does not block the order.
 - The UTC vs UTC+3 Friday issue is out of scope (separate task). Public holidays are out of scope (Week 7, task A7-1).
 
 ## Limits
-- Always: keep the three existing tests passing without editing them; add new tests under YOUR TESTS.
+- Always: keep the three existing tests passing without editing them (one approved exception, see Acceptance criteria); add new tests under YOUR TESTS.
 - Ask first: adding a city or a spelling to either list; changing function names or parameters; adding a dependency.
 - Never: return a guessed number of days for an unknown city; change the UTC/Friday logic; add holidays; edit files outside `src/delivery/` (except this spec).
 
 ## Acceptance criteria
 - [ ] Every row in the Behaviour table is a test, and passes.
 - [ ] `DEFAULT_DAYS` no longer exists; an unknown city never gets a date.
-- [ ] The three original tests are unchanged and pass.
+- [ ] The three original tests pass. Only change allowed (decided during the build): `?.` on line 20 of "skips Friday", because `estimateDelivery` can now return `null` and test files are type-checked.
 - [ ] Erbil's 1 day is written in one place only.
 
 ## Checks

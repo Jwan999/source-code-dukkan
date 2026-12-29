@@ -47,7 +47,7 @@ jobs:
       - name: Packages that nothing imports, or imports that are not listed (Knip)
         run: npx --yes knip@6 --include dependencies,unlisted
       - name: Assertions changed in existing tests
-        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'test-change-approved')
+        if: always() && github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'test-change-approved')
         run: ./scripts/check-changed-assertions.sh origin/${{ github.base_ref }}
 
   secrets:

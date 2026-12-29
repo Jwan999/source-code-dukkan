@@ -17,7 +17,7 @@ describe("estimateDelivery", () => {
   it("skips Friday", () => {
     const thursdayNoon = new Date("2026-11-19T09:00:00Z"); // Thursday
     // Erbil = 1 day. Friday is skipped, so Saturday.
-    expect(estimateDelivery("Erbil", thursdayNoon).toISOString().slice(0, 10)).toBe(
+    expect(estimateDelivery("Erbil", thursdayNoon)?.toISOString().slice(0, 10)).toBe(
       "2026-11-21"
     );
   });
@@ -28,7 +28,23 @@ describe("estimateDelivery", () => {
   // a city that is not in the list, or an order placed late at night
   // in Erbil.
   // ---------------------------------------------------------------
-  it.todo("my unusual input 1");
-  it.todo("my unusual input 2");
-  it.todo("my unusual input 3");
+  const mondayNoonUtc = new Date("2026-11-16T09:00:00Z"); // Monday
+
+  it.each([
+    ["Hilla", "Hilla"],
+    ["  Hilla  ", "Hilla"],
+    ["Hawler", "Hawler"],
+    ["أربيل", "أربيل"],
+    ["constructor", "constructor"],
+  ])("gives no estimate for a city we don't serve: %j", (city, shown) => {
+    expect(deliveryDaysFor(city)).toBeNull();
+    expect(estimateDelivery(city, mondayNoonUtc)).toBeNull();
+    expect(deliveryMessage(city, mondayNoonUtc)).toBe(`We don't deliver to ${shown} yet`);
+  });
+
+  it.each(["", "   "])("asks for a city when the input is empty: %j", (city) => {
+    expect(deliveryDaysFor(city)).toBeNull();
+    expect(estimateDelivery(city, mondayNoonUtc)).toBeNull();
+    expect(deliveryMessage(city, mondayNoonUtc)).toBe("Please enter your city");
+  });
 });

@@ -16,6 +16,7 @@ Money. Check:
 Charges cards. Check:
 - `MAX_ATTEMPTS` and the retry logic change only in their own pull request, with a reason. A timeout doesn't mean the charge failed, so every extra retry is another chance to charge twice.
 - An order is never saved without a charge, and no charge happens without an order.
+- If a gift card or discount was used and the payment or the order then fails, or the order is cancelled or refunded, the exact amount goes back to the card once, and only once. Ask for a test of each case.
 
 ### `package.json` and `package-lock.json`
 Check:

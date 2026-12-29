@@ -62,4 +62,18 @@ describe("estimateDelivery", () => {
       expect(deliveryMessage(city, mondayNoonUtc)).toBe(`We don't deliver to ${city} yet`);
     }
   );
+
+  it("delivers to Baghdad in 2 days", () => {
+    expect(deliveryDaysFor("Baghdad")).toBe(2);
+    expect(estimateDelivery("Baghdad", mondayNoonUtc)?.toISOString().slice(0, 10)).toBe(
+      "2026-11-18"
+    );
+    expect(deliveryMessage("Baghdad", mondayNoonUtc)).toBe("Arrives on Wednesday 18 November");
+  });
+
+  it("still skips Friday for Basra ordered on a Thursday", () => {
+    const thursdayNoonUtc = new Date("2026-11-19T09:00:00Z"); // Thursday
+    // Basra = 3 days: Saturday, Sunday, Monday (Friday skipped).
+    expect(deliveryMessage("Basra", thursdayNoonUtc)).toBe("Arrives on Monday 23 November");
+  });
 });

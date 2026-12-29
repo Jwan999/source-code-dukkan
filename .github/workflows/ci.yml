@@ -4,6 +4,7 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -31,6 +32,23 @@ jobs:
         run: npx vitest run
       - name: Known vulnerabilities in production dependencies
         run: npm audit --omit=dev --audit-level=high
+
+  review-checks:
+    name: Review checks (unused packages, loosened tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Packages that nothing imports, or imports that are not listed (Knip)
+        run: npx --yes knip@6 --include dependencies,unlisted
+      - name: Assertions changed in existing tests
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'test-change-approved')
+        run: ./scripts/check-changed-assertions.sh origin/${{ github.base_ref }}
 
   secrets:
     name: Secret scan

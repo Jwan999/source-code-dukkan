@@ -27,7 +27,7 @@ Also: Basra ordered Thursday 19 Nov 2026, 09:00 UTC → "Arrives on Monday 23 No
 Decisions:
 - Only Bilal's spellings count (Arbil, Hewler). No other spellings, no Arabic or Kurdish script in this task.
 - Return types become `number | null` and `Date | null`. Only `deliveryMessage` turns "no estimate" into text.
-- Whether a customer with no estimate can still place the order is out of scope: nothing in `src/` calls these functions yet. Assumption to check with Bilal: checkout shows the message and does not block the order.
+- Whether a customer with no estimate can still place the order is out of scope: nothing in `src/` calls these functions yet. Assumption to check with Bilal: for a city we don't serve, checkout shows the message and does not block the order; an empty city should block it (the form needs a city). Both return `null`, so the caller tells them apart by checking for an empty city, the same way `deliveryMessage` does.
 - The UTC vs UTC+3 Friday issue is out of scope (separate task). Public holidays are out of scope (Week 7, task A7-1).
 
 ## Limits
@@ -36,10 +36,10 @@ Decisions:
 - Never: return a guessed number of days for an unknown city; change the UTC/Friday logic; add holidays; edit files outside `src/delivery/` (except this spec).
 
 ## Acceptance criteria
-- [ ] Every row in the Behaviour table is a test, and passes.
-- [ ] `DEFAULT_DAYS` no longer exists; an unknown city never gets a date.
-- [ ] The three original tests pass. Only change allowed (decided during the build): `?.` on line 20 of "skips Friday", because `estimateDelivery` can now return `null` and test files are type-checked.
-- [ ] Erbil's 1 day is written in one place only.
+- [x] Every row in the Behaviour table is a test, and passes. (Proof: tests "gives no estimate for a city we don't serve" covers Hilla, "  Hilla  ", Hawler, أربيل; "asks for a city" covers "" and "   "; "treats … as Erbil" covers Arbil, Hewler, " HEWLER "; plus Baghdad and Basra tests. The original tests cover Erbil.)
+- [x] `DEFAULT_DAYS` no longer exists; an unknown city never gets a date. (Proof: grep finds no `DEFAULT_DAYS`; the unserved-city tests expect `null`.)
+- [x] The three original tests pass. Only change allowed (decided during the build): `?.` on line 20 of "skips Friday", because `estimateDelivery` can now return `null` and test files are type-checked.
+- [x] Erbil's 1 day is written in one place only. (Proof: grep finds `erbil: 1` once, in `DELIVERY_DAYS`.)
 
 ## Checks
 `npm test && npx eslint . && npx tsc --noEmit` all pass, with no `it.todo` left in the delivery test file.

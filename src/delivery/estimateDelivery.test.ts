@@ -47,4 +47,19 @@ describe("estimateDelivery", () => {
     expect(estimateDelivery(city, mondayNoonUtc)).toBeNull();
     expect(deliveryMessage(city, mondayNoonUtc)).toBe("Please enter your city");
   });
+
+  it.each(["Arbil", "Hewler", " HEWLER "])("treats %j as Erbil", (city) => {
+    expect(deliveryDaysFor(city)).toBe(1);
+    expect(estimateDelivery(city, mondayNoonUtc)?.toISOString().slice(0, 10)).toBe("2026-11-17");
+    expect(deliveryMessage(city, mondayNoonUtc)).toBe("Arrives on Tuesday 17 November");
+  });
+
+  it.each(["toString", "__proto__", "hasOwnProperty"])(
+    "gives no estimate for a built-in object key: %j",
+    (city) => {
+      expect(deliveryDaysFor(city)).toBeNull();
+      expect(estimateDelivery(city, mondayNoonUtc)).toBeNull();
+      expect(deliveryMessage(city, mondayNoonUtc)).toBe(`We don't deliver to ${city} yet`);
+    }
+  );
 });

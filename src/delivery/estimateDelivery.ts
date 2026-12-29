@@ -16,15 +16,27 @@ const DELIVERY_DAYS: Record<string, number> = {
   karbala: 3,
 };
 
+/** Other spellings customers use, mapped to the key in DELIVERY_DAYS. */
+const CITY_ALIASES: Record<string, string> = {
+  arbil: "erbil",
+  hewler: "erbil",
+};
+
 const FRIDAY = 5;
 
 function normaliseCity(city: string): string {
   return city.trim().toLowerCase();
 }
 
+/** Normalises the city, then replaces a known alias with the main spelling. */
+function resolveCity(city: string): string {
+  const key = normaliseCity(city);
+  return Object.hasOwn(CITY_ALIASES, key) ? CITY_ALIASES[key] : key;
+}
+
 /** Number of delivery days for a city, or null if we don't deliver there. */
 export function deliveryDaysFor(city: string): number | null {
-  const key = normaliseCity(city);
+  const key = resolveCity(city);
   return Object.hasOwn(DELIVERY_DAYS, key) ? DELIVERY_DAYS[key] : null;
 }
 

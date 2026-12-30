@@ -16,31 +16,48 @@ const DELIVERY_DAYS: Record<string, number> = {
   karbala: 3,
 };
 
-const DEFAULT_DAYS = 2;
+/** Other spellings customers use, mapped to the key in DELIVERY_DAYS. */
+const CITY_ALIASES: Record<string, string> = {
+  arbil: "erbil",
+  hewler: "erbil",
+};
+
 const FRIDAY = 5;
 
 function normaliseCity(city: string): string {
   return city.trim().toLowerCase();
 }
 
-/** Number of delivery days for a city. */
-export function deliveryDaysFor(city: string): number {
-  return DELIVERY_DAYS[normaliseCity(city)] ?? DEFAULT_DAYS;
+/** Normalises the city, then replaces a known alias with the main spelling. */
+function resolveCity(city: string): string {
+  const key = normaliseCity(city);
+  return Object.hasOwn(CITY_ALIASES, key) ? CITY_ALIASES[key] : key;
+}
+
+/** Number of delivery days for a city, or null if we don't deliver there. */
+export function deliveryDaysFor(city: string): number | null {
+  const key = resolveCity(city);
+  return Object.hasOwn(DELIVERY_DAYS, key) ? DELIVERY_DAYS[key] : null;
 }
 
 /**
- * Returns the expected delivery date.
+ * Returns the expected delivery date, or null if we don't deliver to the city.
  * Orders placed on a Friday start counting on Saturday.
  * If the delivery date falls on a Friday, it moves to Saturday.
  */
-export function estimateDelivery(city: string, orderedAt: Date = new Date()): Date {
+export function estimateDelivery(city: string, orderedAt: Date = new Date()): Date | null {
+  const days = deliveryDaysFor(city);
+  if (days === null) {
+    return null;
+  }
+
   const result = new Date(orderedAt);
 
   if (result.getUTCDay() === FRIDAY) {
     result.setUTCDate(result.getUTCDate() + 1);
   }
 
-  let daysLeft = deliveryDaysFor(city);
+  let daysLeft = days;
   while (daysLeft > 0) {
     result.setUTCDate(result.getUTCDate() + 1);
     if (result.getUTCDay() !== FRIDAY) {
@@ -53,7 +70,16 @@ export function estimateDelivery(city: string, orderedAt: Date = new Date()): Da
 
 /** Text shown on the checkout page, e.g. "Arrives on Sunday 15 November". */
 export function deliveryMessage(city: string, orderedAt: Date = new Date()): string {
+  const typed = city.trim();
+  if (typed === "") {
+    return "Please enter your city";
+  }
+
   const date = estimateDelivery(city, orderedAt);
+  if (date === null) {
+    return `We don't deliver to ${typed} yet`;
+  }
+
   const formatted = date.toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
